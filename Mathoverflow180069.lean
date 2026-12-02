@@ -43,7 +43,25 @@ abbrev IdealCoordQuot (p d : ℕ) [hp : Fact p.Prime]
     (C : Ideal (MvPowerSeries (Fin d) (PadicInt p)))
     (f : Fin d → Polynomial (PadicInt p)) : Type :=
   ↥(imageIdeal p d g n C) ⧸
-    (coordIdeal p d g n f • (⊤ : Submodule (QuotRing p d g n) ↥(imageIdeal p d g n C)))
+    Submodule.span (QuotRing p d g n)
+      {x : ↥(imageIdeal p d g n C) | ∃ r ∈ coordIdeal p d g n f,
+        ∃ a : ↥(imageIdeal p d g n C), r • a = x}
+
+private lemma span_smul_eq (p d : ℕ) [hp : Fact p.Prime]
+    (g : MvPowerSeries (Fin d) (PadicInt p)) (n : ℕ)
+    (C : Ideal (MvPowerSeries (Fin d) (PadicInt p)))
+    (f : Fin d → Polynomial (PadicInt p)) :
+    Submodule.span (QuotRing p d g n)
+      {x : ↥(imageIdeal p d g n C) | ∃ r ∈ coordIdeal p d g n f,
+        ∃ a : ↥(imageIdeal p d g n C), r • a = x} =
+    coordIdeal p d g n f • (⊤ : Submodule (QuotRing p d g n) ↥(imageIdeal p d g n C)) := by
+  apply le_antisymm
+  · rw [Submodule.span_le]
+    rintro _ ⟨r, hr, a, rfl⟩
+    exact Submodule.smul_mem_smul hr Submodule.mem_top
+  · rw [Submodule.smul_le]
+    intro r hr a _
+    exact Submodule.subset_span ⟨r, hr, a, rfl⟩
 
 /-- Affirmative resolution of MathOverflow 180069: finiteness equivalence and cardinality
 inequality for quotients of `Z_p[[T_1, ..., T_d]] / (g^n)` and its faithful ideals by monic
@@ -58,6 +76,8 @@ theorem mathoverflow_180069
     (Finite (QuotRing p d g n ⧸ coordIdeal p d g n f) →
       Nat.card (QuotRing p d g n ⧸ coordIdeal p d g n f) ≤
         Nat.card (IdealCoordQuot p d g n C f)) := by
+  unfold IdealCoordQuot
+  rw [span_smul_eq]
   obtain ⟨hiff, hdvd⟩ := mathoverflow_180069_dvd_aux p d g hg n hn C hpow hcop f hmonic
   refine ⟨hiff, fun hfin => ?_⟩
   have := hiff.mp hfin
@@ -74,7 +94,10 @@ theorem mathoverflow_180069_dvd
       Finite (IdealCoordQuot p d g n C f)) ∧
     (Finite (QuotRing p d g n ⧸ coordIdeal p d g n f) →
       Nat.card (QuotRing p d g n ⧸ coordIdeal p d g n f) ∣
-        Nat.card (IdealCoordQuot p d g n C f)) := mathoverflow_180069_dvd_aux p d g hg n hn C hpow hcop f hmonic
+        Nat.card (IdealCoordQuot p d g n C f)) := by
+  unfold IdealCoordQuot
+  rw [span_smul_eq]
+  exact mathoverflow_180069_dvd_aux p d g hg n hn C hpow hcop f hmonic
 
 end Mathoverflow180069
 

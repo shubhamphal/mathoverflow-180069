@@ -42,7 +42,9 @@ abbrev IdealCoordQuot (p d : ℕ) [hp : Fact p.Prime]
     (C : Ideal (MvPowerSeries (Fin d) (PadicInt p)))
     (f : Fin d → Polynomial (PadicInt p)) : Type :=
   ↥(imageIdeal p d g n C) ⧸
-    (coordIdeal p d g n f • (⊤ : Submodule (QuotRing p d g n) ↥(imageIdeal p d g n C)))
+    Submodule.span (QuotRing p d g n)
+      {x : ↥(imageIdeal p d g n C) | ∃ r ∈ coordIdeal p d g n f,
+        ∃ a : ↥(imageIdeal p d g n C), r • a = x}
 
 /-- Affirmative resolution of MathOverflow 180069: finiteness equivalence and cardinality
 inequality for quotients of `Z_p[[T_1, ..., T_d]] / (g^n)` and its faithful ideals by monic
