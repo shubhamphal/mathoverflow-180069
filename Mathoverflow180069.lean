@@ -42,26 +42,47 @@ abbrev IdealCoordQuot (p d : ℕ) [hp : Fact p.Prime]
     (g : MvPowerSeries (Fin d) (PadicInt p)) (n : ℕ)
     (C : Ideal (MvPowerSeries (Fin d) (PadicInt p)))
     (f : Fin d → Polynomial (PadicInt p)) : Type :=
-  ↥(imageIdeal p d g n C) ⧸
-    Submodule.span (QuotRing p d g n)
-      {x : ↥(imageIdeal p d g n C) | ∃ r ∈ coordIdeal p d g n f,
-        ∃ a : ↥(imageIdeal p d g n C), r • a = x}
+  Quot fun a b : ↥(imageIdeal p d g n C) =>
+    a.1 - b.1 ∈ Ideal.span {z : QuotRing p d g n |
+      ∃ r ∈ coordIdeal p d g n f, ∃ y ∈ imageIdeal p d g n C, r * y = z}
 
-private lemma span_smul_eq (p d : ℕ) [hp : Fact p.Prime]
+private noncomputable def idealCoordQuotEquiv (p d : ℕ) [hp : Fact p.Prime]
     (g : MvPowerSeries (Fin d) (PadicInt p)) (n : ℕ)
     (C : Ideal (MvPowerSeries (Fin d) (PadicInt p)))
     (f : Fin d → Polynomial (PadicInt p)) :
-    Submodule.span (QuotRing p d g n)
-      {x : ↥(imageIdeal p d g n C) | ∃ r ∈ coordIdeal p d g n f,
-        ∃ a : ↥(imageIdeal p d g n C), r • a = x} =
-    coordIdeal p d g n f • (⊤ : Submodule (QuotRing p d g n) ↥(imageIdeal p d g n C)) := by
-  apply le_antisymm
-  · rw [Submodule.span_le]
-    rintro _ ⟨r, hr, a, rfl⟩
-    exact Submodule.smul_mem_smul hr Submodule.mem_top
-  · rw [Submodule.smul_le]
-    intro r hr a _
-    exact Submodule.subset_span ⟨r, hr, a, rfl⟩
+    IdealCoordQuot p d g n C f ≃
+      (↥(imageIdeal p d g n C) ⧸
+        (coordIdeal p d g n f •
+          (⊤ : Submodule (QuotRing p d g n) ↥(imageIdeal p d g n C)))) := by
+  let E := QuotRing p d g n
+  let I := coordIdeal p d g n f
+  let A := imageIdeal p d g n C
+  let M : Submodule E ↥A := I • (⊤ : Submodule E ↥A)
+  let R : ↥A → ↥A → Prop := fun a b =>
+    a.1 - b.1 ∈ Ideal.span {z : E | ∃ r ∈ I, ∃ y ∈ A, r * y = z}
+  have hmem : ∀ u : ↥A, u.1 ∈ Ideal.span {z : E | ∃ r ∈ I, ∃ y ∈ A, r * y = z} ↔ u ∈ M := by
+    intro u
+    constructor
+    · intro hu
+      have hmap : u.1 ∈ M.map A.subtype := by
+        refine (Ideal.span_le.mpr ?_) hu
+        rintro _ ⟨r, hr, y, hy, rfl⟩
+        exact ⟨r • ⟨y, hy⟩, Submodule.smul_mem_smul hr Submodule.mem_top, rfl⟩
+      rcases hmap with ⟨v, hv, hveq⟩
+      exact Subtype.ext hveq ▸ hv
+    · intro hu
+      refine Submodule.smul_induction_on hu (fun r hr a _ => ?_) (fun _ _ hx hy => add_mem hx hy)
+      exact Ideal.subset_span ⟨r, hr, a.1, a.2, rfl⟩
+  have hrel : ∀ a b : ↥A, R a b ↔ Submodule.quotientRel M a b := fun a b => by
+    rw [Submodule.quotientRel_def]
+    exact hmem (a - b)
+  refine
+    { toFun := Quot.lift (fun a : ↥A => Submodule.Quotient.mk (p := M) a)
+        (fun a b h => Quotient.sound ((hrel a b).mp h))
+      invFun := Quotient.lift (s := Submodule.quotientRel M) (fun a : ↥A => Quot.mk R a)
+        (fun a b h => Quot.sound ((hrel a b).mpr h))
+      left_inv := by rintro ⟨_⟩; rfl
+      right_inv := fun q => Quotient.inductionOn q fun _ => rfl }
 
 /-- Affirmative resolution of MathOverflow 180069: finiteness equivalence and cardinality
 inequality for quotients of `Z_p[[T_1, ..., T_d]] / (g^n)` and its faithful ideals by monic
@@ -76,11 +97,11 @@ theorem mathoverflow_180069
     (Finite (QuotRing p d g n ⧸ coordIdeal p d g n f) →
       Nat.card (QuotRing p d g n ⧸ coordIdeal p d g n f) ≤
         Nat.card (IdealCoordQuot p d g n C f)) := by
-  unfold IdealCoordQuot
-  rw [span_smul_eq]
   obtain ⟨hiff, hdvd⟩ := mathoverflow_180069_dvd_aux p d g hg n hn C hpow hcop f hmonic
-  refine ⟨hiff, fun hfin => ?_⟩
-  have := hiff.mp hfin
+  let e := idealCoordQuotEquiv p d g n C f
+  refine ⟨hiff.trans e.finite_iff.symm, fun hfin => ?_⟩
+  have hq := hiff.mp hfin
+  rw [Nat.card_congr e]
   exact Nat.le_of_dvd Nat.card_pos (hdvd hfin)
 
 /-- Exact divisibility strengthening of MathOverflow 180069: `E / I` is finite iff `A / (I * A)`
@@ -95,9 +116,11 @@ theorem mathoverflow_180069_dvd
     (Finite (QuotRing p d g n ⧸ coordIdeal p d g n f) →
       Nat.card (QuotRing p d g n ⧸ coordIdeal p d g n f) ∣
         Nat.card (IdealCoordQuot p d g n C f)) := by
-  unfold IdealCoordQuot
-  rw [span_smul_eq]
-  exact mathoverflow_180069_dvd_aux p d g hg n hn C hpow hcop f hmonic
+  obtain ⟨hiff, hdvd⟩ := mathoverflow_180069_dvd_aux p d g hg n hn C hpow hcop f hmonic
+  let e := idealCoordQuotEquiv p d g n C f
+  refine ⟨hiff.trans e.finite_iff.symm, fun hfin => ?_⟩
+  rw [Nat.card_congr e]
+  exact hdvd hfin
 
 end Mathoverflow180069
 
