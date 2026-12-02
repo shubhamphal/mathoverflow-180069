@@ -1,0 +1,120 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Finiteness and Exact Divisibility for Orders of Quotients of Multivariable p-Adic Power Series Rings (MathOverflow 180069)"
+  description: >-
+    Unconditional Lean 4 affirmative resolution and exact divisibility
+    strengthening of MathOverflow question 180069 (September 4, 2014), with
+    companion AMS LaTeX paper in paper/mathoverflow_180069.tex. For every prime
+    p, integer d >= 0, irreducible element g of Lambda_d = Z_p[[T_1, ..., T_d]],
+    integer n >= 1, ideal C of Lambda_d containing g^n and two coprime elements,
+    and monic polynomials f_1, ..., f_d in Z_p[X], setting E = Lambda_d / (g^n),
+    A = C / (g^n), and I = (f_1(T_1), ..., f_d(T_d)) E, proves that E / I is
+    finite if and only if A / (I A) is finite and that |E / I| divides |A / (I A)|
+    (in particular |E / I| <= |A / (I A)|) whenever finite.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.AC", "math.NT"]
+  msc2020: ["13F25", "11R23", "13C40", "13F15", "13J10"]
+
+sources:
+  - title: "Finiteness and Exact Divisibility for Orders of Quotients of Multivariable p-Adic Power Series Rings"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_180069.tex"
+    relationship: "other"
+    note: "Original affirmative proof and exact divisibility strengthening |E / I| | |A / (I A)| of MathOverflow 180069 via adic completeness and Nagata-shear UFD structure of Z_p[[T_1, ..., T_d]], continuous p-adic Weierstrass finite-free substitution over S_d = Z_p[[Y_1, ..., Y_d]], adjugate determinant-trick faithfulness, height-one DVR zeroth Fitting ideal divisibility, and Z_p Smith normal form, together with d <= 1 equality, d >= 2 prime-power sharpness and non-embedding/non-surjection examples, Lean 4 formalization, and standalone AMS LaTeX paper (paper/mathoverflow_180069.tex, paper/mathoverflow_180069.pdf)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Orders of certain quotients of power series rings"
+    contributors:
+      - name: "user447241"
+        role: "problem-proposer"
+    id: "https://mathoverflow.net/questions/180069"
+    type: "web post"
+    location: "https://mathoverflow.net/questions/180069"
+    relationship: "background"
+    note: "MathOverflow question 180069 (September 4, 2014) asking whether E / I is finite iff A / (I A) is finite and whether |A / (I A)| >= |E / I| for quotients of Z_p[[T_1, ..., T_d]] / (g^n) and its ideals with coprime elements by monic coordinate polynomials f_i(T_i)."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+  - title: "Elements of Mathematics: Commutative Algebra, Chapters 1-7"
+    authors:
+      - "Nicolas Bourbaki"
+    type: "book"
+    location: "Springer-Verlag, Berlin, 1989 (Chapter VII, Section 3)"
+    relationship: "background"
+    note: "Classical reference for Weierstrass preparation, Nagata shear automorphisms, and unique factorization in multivariable formal power series rings over complete discrete valuation rings."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Finite Free Resolutions"
+    authors:
+      - "Douglas G. Northcott"
+    type: "book"
+    location: "Cambridge Tracts in Mathematics, vol. 71, Cambridge University Press, Cambridge, 1976"
+    relationship: "background"
+    note: "Standard reference on zeroth Fitting ideals and determinantal ideals of finitely presented modules."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete, self-contained affirmative resolution of MathOverflow question
+    180069 for all primes p, all dimensions d >= 0, all irreducibles g in
+    Z_p[[T_1, ..., T_d]], all n >= 1, all ideals C containing g^n and two
+    coprime elements, and all monic polynomials f_1, ..., f_d in Z_p[X],
+    together with the exact cardinality divisibility strengthening
+    Nat.card (E / I) | Nat.card (A / (I A)), proving adic completeness and
+    unique factorization of Z_p[[T_1, ..., T_d]], the Weierstrass finite-free
+    substitution basis, DVR Smith normal form and lengths, and height-one UFD
+    zeroth Fitting ideal divisibility from first principles.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 90 minutes end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow question 180069; formalized directly over ten fine-grained Mathlib imports without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents established the Weierstrass finite-free reduction and zeroth Fitting ideal divisibility proof, wrote Mathoverflow180069.lean, and prepared paper/mathoverflow_180069.tex."
+
+fidelity:
+  divergences: "none known"
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and comparator across both exported main theorems (zero sorry, zero decide tactic or native_decide, zero maxHeartbeats overrides, depending solely on propext, Classical.choice, and Quot.sound), verbatim fidelity audit against MathOverflow question 180069, and programmatic declaration-level alignment check against paper/mathoverflow_180069.tex."
+
+alignment:
+  namespace: "Mathoverflow180069"
+  statements:
+    - source: "Corollary 1.2 (paper/mathoverflow_180069.tex); affirmative resolution of MathOverflow 180069"
+      lean: "Mathoverflow180069.mathoverflow_180069"
+      module: "Mathoverflow180069"
+      status: "proved"
+      note: "Proves that E / I is finite if and only if A / (I A) is finite, and that Nat.card (E / I) <= Nat.card (A / (I A)) whenever finite."
+    - source: "Theorem 1.1 (paper/mathoverflow_180069.tex); exact cardinality divisibility strengthening"
+      lean: "Mathoverflow180069.mathoverflow_180069_dvd"
+      module: "Mathoverflow180069"
+      status: "proved"
+      note: "Proves that E / I is finite if and only if A / (I A) is finite, and that Nat.card (E / I) divides Nat.card (A / (I A)) whenever finite."
+
+acknowledgements: "Built with Lean 4 and Mathlib by the mathlib community. Problem statement sourced from MathOverflow question 180069."
