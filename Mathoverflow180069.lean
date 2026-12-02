@@ -3085,7 +3085,7 @@ private lemma exists_nondiv_mem {p d : ℕ} [Fact p.Prime] {g : Series p d} (hg 
 
 /-- Strong form of MathOverflow 180069: finiteness of `E / I` and `A / (I * A)` are equivalent,
 and when finite, `Nat.card (E / I)` divides `Nat.card (A / (I * A))`. -/
-theorem mathoverflow_180069_dvd
+private theorem mathoverflow_180069_dvd_aux
     (p d : ℕ) [Fact p.Prime] (g : Series p d) (hg : Irreducible g)
     (n : ℕ) (_hn : 0 < n) (C : Ideal (Series p d)) (_hpow : g ^ n ∈ C)
     (hcop : ∃ a ∈ C, ∃ b ∈ C, IsRelPrime a b)
@@ -3749,15 +3749,40 @@ theorem mathoverflow_180069_dvd
       exact dvrVal_eq_of_eq _ hdet_eps (hdet_map.symm.trans hu)
     rwa [hval_eq]
 
-/-- Resolution of MathOverflow 180069: `E / I` is finite if and only if `A / (I * A)` is finite,
-and when finite, `Nat.card (E / I) <= Nat.card (A / (I * A))`. -/
-theorem mathoverflow_180069
-    (p d : ℕ) [Fact p.Prime] (g : Series p d) (hg : Irreducible g)
-    (n : ℕ) (hn : 0 < n) (C : Ideal (Series p d)) (hpow : g ^ n ∈ C)
+end MainProof
+
+attribute [-instance]
+  instIsLocalRingSeries
+  instIsAdicCompleteSeries
+  instIsDomainSeries
+  instUFMSeries
+
+/-- Strong form of MathOverflow 180069: finiteness of `E / I` and `A / (I * A)` are equivalent,
+and when finite, `Nat.card (E / I)` divides `Nat.card (A / (I * A))`. -/
+theorem mathoverflow_180069_dvd
+    (p d : ℕ) [Fact p.Prime] (g : MvPowerSeries (Fin d) (PadicInt p)) (hg : Irreducible g)
+    (n : ℕ) (hn : 0 < n) (C : Ideal (MvPowerSeries (Fin d) (PadicInt p))) (hpow : g ^ n ∈ C)
     (hcop : ∃ a ∈ C, ∃ b ∈ C, IsRelPrime a b)
     (f : Fin d → Polynomial (PadicInt p)) (hmonic : ∀ i, (f i).Monic) :
-    let K : Ideal (Series p d) := Ideal.span {g ^ n}
-    let E := Series p d ⧸ K
+    let K : Ideal (MvPowerSeries (Fin d) (PadicInt p)) := Ideal.span {g ^ n}
+    let E := MvPowerSeries (Fin d) (PadicInt p) ⧸ K
+    let π := Ideal.Quotient.mk K
+    let A : Ideal E := C.map π
+    let I : Ideal E := Ideal.span (Set.range fun i : Fin d =>
+      π ((f i).eval₂ MvPowerSeries.C (MvPowerSeries.X i)))
+    let QA := A ⧸ (I • (⊤ : Submodule E A))
+    (Finite (E ⧸ I) ↔ Finite QA) ∧ (Finite (E ⧸ I) → Nat.card (E ⧸ I) ∣ Nat.card QA) :=
+  mathoverflow_180069_dvd_aux p d g hg n hn C hpow hcop f hmonic
+
+/-- Affirmative resolution of MathOverflow 180069: `E / I` is finite if and only if `A / (I * A)`
+is finite, and when finite, `Nat.card (E / I) ≤ Nat.card (A / (I * A))`. -/
+theorem mathoverflow_180069
+    (p d : ℕ) [Fact p.Prime] (g : MvPowerSeries (Fin d) (PadicInt p)) (hg : Irreducible g)
+    (n : ℕ) (hn : 0 < n) (C : Ideal (MvPowerSeries (Fin d) (PadicInt p))) (hpow : g ^ n ∈ C)
+    (hcop : ∃ a ∈ C, ∃ b ∈ C, IsRelPrime a b)
+    (f : Fin d → Polynomial (PadicInt p)) (hmonic : ∀ i, (f i).Monic) :
+    let K : Ideal (MvPowerSeries (Fin d) (PadicInt p)) := Ideal.span {g ^ n}
+    let E := MvPowerSeries (Fin d) (PadicInt p) ⧸ K
     let π := Ideal.Quotient.mk K
     let A : Ideal E := C.map π
     let I : Ideal E := Ideal.span (Set.range fun i : Fin d =>
@@ -3768,8 +3793,6 @@ theorem mathoverflow_180069
   refine ⟨hiff, fun hfin => ?_⟩
   have := hiff.mp hfin
   exact Nat.le_of_dvd Nat.card_pos (hdvd hfin)
-
-end MainProof
 
 end Mathoverflow180069
 

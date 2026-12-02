@@ -15,19 +15,16 @@ public import Mathlib.SetTheory.Cardinal.Finite
 
 namespace Mathoverflow180069
 
-/-- The `d`-variable formal power series ring over the `p`-adic integers. -/
-abbrev Series (p d : ℕ) [Fact p.Prime] := MvPowerSeries (Fin d) (PadicInt p)
-
 /-- Affirmative resolution of MathOverflow 180069: finiteness equivalence and cardinality
 inequality for quotients of `Z_p[[T_1, ..., T_d]] / (g^n)` and its faithful ideals by monic
 coordinate polynomials. -/
 theorem mathoverflow_180069
-    (p d : ℕ) [Fact p.Prime] (g : Series p d) (hg : Irreducible g)
-    (n : ℕ) (hn : 0 < n) (C : Ideal (Series p d)) (hpow : g ^ n ∈ C)
+    (p d : ℕ) [Fact p.Prime] (g : MvPowerSeries (Fin d) (PadicInt p)) (hg : Irreducible g)
+    (n : ℕ) (hn : 0 < n) (C : Ideal (MvPowerSeries (Fin d) (PadicInt p))) (hpow : g ^ n ∈ C)
     (hcop : ∃ a ∈ C, ∃ b ∈ C, IsRelPrime a b)
     (f : Fin d → Polynomial (PadicInt p)) (hmonic : ∀ i, (f i).Monic) :
-    let K : Ideal (Series p d) := Ideal.span {g ^ n}
-    let E := Series p d ⧸ K
+    let K : Ideal (MvPowerSeries (Fin d) (PadicInt p)) := Ideal.span {g ^ n}
+    let E := MvPowerSeries (Fin d) (PadicInt p) ⧸ K
     let π := Ideal.Quotient.mk K
     let A : Ideal E := C.map π
     let I : Ideal E := Ideal.span (Set.range fun i : Fin d =>
@@ -39,12 +36,12 @@ theorem mathoverflow_180069
 /-- Exact divisibility strengthening of MathOverflow 180069: `E / I` is finite iff `A / (I * A)`
 is finite, and when finite `Nat.card (E / I)` divides `Nat.card (A / (I * A))`. -/
 theorem mathoverflow_180069_dvd
-    (p d : ℕ) [Fact p.Prime] (g : Series p d) (hg : Irreducible g)
-    (n : ℕ) (hn : 0 < n) (C : Ideal (Series p d)) (hpow : g ^ n ∈ C)
+    (p d : ℕ) [Fact p.Prime] (g : MvPowerSeries (Fin d) (PadicInt p)) (hg : Irreducible g)
+    (n : ℕ) (hn : 0 < n) (C : Ideal (MvPowerSeries (Fin d) (PadicInt p))) (hpow : g ^ n ∈ C)
     (hcop : ∃ a ∈ C, ∃ b ∈ C, IsRelPrime a b)
     (f : Fin d → Polynomial (PadicInt p)) (hmonic : ∀ i, (f i).Monic) :
-    let K : Ideal (Series p d) := Ideal.span {g ^ n}
-    let E := Series p d ⧸ K
+    let K : Ideal (MvPowerSeries (Fin d) (PadicInt p)) := Ideal.span {g ^ n}
+    let E := MvPowerSeries (Fin d) (PadicInt p) ⧸ K
     let π := Ideal.Quotient.mk K
     let A : Ideal E := C.map π
     let I : Ideal E := Ideal.span (Set.range fun i : Fin d =>
