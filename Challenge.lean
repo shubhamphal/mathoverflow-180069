@@ -1,8 +1,14 @@
 module
 
+public import Mathlib.LinearAlgebra.Matrix.Adjugate
 public import Mathlib.NumberTheory.Padics.RingHoms
+public import Mathlib.RingTheory.Length
+public import Mathlib.RingTheory.Localization.AtPrime.Basic
+public import Mathlib.RingTheory.MvPowerSeries.Equiv
 public import Mathlib.RingTheory.MvPowerSeries.NoZeroDivisors
+public import Mathlib.RingTheory.MvPowerSeries.Substitution
 public import Mathlib.RingTheory.Polynomial.UniqueFactorization
+public import Mathlib.RingTheory.PowerSeries.WeierstrassPreparation
 public import Mathlib.SetTheory.Cardinal.Finite
 
 @[expose] public section
